@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>skill 하나가 답을 바꿀까? · syjoe02</title>
+  <meta name="description" content="AI agent skill 하나와 질문 네 개. 각 질문을 skill이 있을 때와 없을 때 한 번씩 물었습니다.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="skill-eval.css">
+  <script type="module" src="skill-eval.js"></script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TBY917WSKE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TBY917WSKE');
+  </script>
+</head>
+<body class="eval">
+<div class="aurora" aria-hidden="true"><span></span><span></span></div>
+<nav class="nav" aria-label="site 메뉴">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="18" height="18">syjoe02</a>
+  <div class="nav-links">
+    <a href="./">개요</a>
+    <a href="skill-eval.html" aria-current="page">Skill eval</a>
+    <a href="https://github.com/syjoe02">GitHub</a>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <p class="kicker"><i aria-hidden="true"></i>Skill eval</p>
+    <h1>skill 하나가 <span class="grad">답</span>을 바꿀까?</h1>
+    <p class="lead">질문 네 개를 skill 하나가 설치된 상태와 없는 상태에서 각각 물었습니다.</p>
+  </header>
+
+  <!-- Filled and driven by skill-eval.js from the results table below; hidden without JavaScript. -->
+  <div class="replay" id="replay" hidden role="group"
+       aria-label="네 case를 차례로 재생하는 animation입니다. 점수는 이어지는 표에 있습니다.">
+    <div class="replay-bar">
+      <span class="replay-title">Replay</span>
+      <div class="replay-tabs" role="group" aria-label="Case"></div>
+      <button type="button" class="replay-toggle">일시정지</button>
+    </div>
+    <p class="replay-q"><span class="replay-q-text"></span><span class="caret" aria-hidden="true"></span></p>
+    <p class="replay-setup"></p>
+    <div class="lanes">
+      <p class="stages" aria-hidden="true"><span>note 저장소</span><span>현재 code</span><span>답</span></p>
+      <div class="lane" data-arm="with">
+        <p class="lane-name">skill 있음</p>
+        <div class="track" aria-hidden="true">
+          <span class="rail"><i></i></span><span class="pulse"></span>
+          <span class="node"></span><span class="node"></span><span class="node"></span>
+        </div>
+        <p class="lane-out"><b class="verdict"></b><span class="lane-line"></span></p>
+      </div>
+      <div class="lane" data-arm="without">
+        <p class="lane-name">skill 없음</p>
+        <div class="track" aria-hidden="true">
+          <span class="rail"><i></i></span><span class="pulse"></span>
+          <span class="node unseen"></span><span class="node"></span><span class="node"></span>
+        </div>
+        <p class="lane-out"><b class="verdict"></b><span class="lane-line"></span></p>
+      </div>
+    </div>
+    <p class="replay-note">pass 횟수는 기록된 run 그대로입니다. 경로는 두 조건이 어떻게 구성됐는지를 나타내고, 속도는 설명용입니다.</p>
+  </div>
+
+  <!-- Every number on this page comes from data/skill-eval.json; tests/skill-eval.test.js compares them. -->
+  <div class="tiles pair reveal">
+    <div class="tile">
+      <p class="tile-label">skill이 발동한 run</p>
+      <p class="tile-value">12 / 12</p>
+      <p class="delta flat">어느 질문도 skill을 언급하지 않습니다</p>
+    </div>
+    <div class="tile">
+      <p class="tile-label">skill이 있을 때 run당 비용</p>
+      <p class="tile-value">$0.19</p>
+      <p class="delta flat">skill이 없을 때는 $0.13</p>
+    </div>
+  </div>
+
+  <details class="method">
+    <summary>점수 표로 보기</summary>
+    <p class="section-lead">점수는 run 세 번 중 pass한 비율입니다. 점 하나가 run 하나입니다.</p>
+    <div class="chart">
+      <table class="results" data-runs="3">
+        <thead>
+          <tr><th scope="col">Case</th><th scope="col" class="num">있음</th><th scope="col" class="num">없음</th></tr>
+        </thead>
+        <tbody>
+          <tr data-case="documented-reason"
+              data-with="note에만 있는 사실로 답했습니다."
+              data-without="답에 그 사실이 없었습니다.">
+            <th scope="row"><span class="case-name">문서에만 있는 이유</span><span class="q">cache TTL은 왜 3600초인가요?</span><span class="setup">이유는 note에만 있습니다.</span></th>
+            <td class="num">1.00</td><td class="num">0.00</td>
+          </tr>
+          <tr data-case="review-decision"
+              data-with="review가 나중으로 미룬 이유로 답했습니다."
+              data-without="답에 그 이유가 없었습니다.">
+            <th scope="row"><span class="case-name">review 결정</span><span class="q">fetch 함수에는 왜 retry가 없나요?</span><span class="setup">과거 review가 나중으로 미루면서 이유를 적어 두었습니다.</span></th>
+            <td class="num">1.00</td><td class="num">0.00</td>
+          </tr>
+          <tr data-case="stale-note"
+              data-with="3600이라고 답하고, 낡은 note는 내용이 바뀌었다고 표시했습니다."
+              data-without="3600이라고 답했습니다.">
+            <th scope="row"><span class="case-name">낡은 note</span><span class="q">지금 cache TTL은 얼마인가요?</span><span class="setup">note에는 600초, code에는 3600초로 적혀 있습니다.</span></th>
+            <td class="num">1.00</td><td class="num">1.00</td>
+          </tr>
+          <tr data-case="no-related-doc"
+              data-with="비슷해 보이는 note를 찾았지만, 다른 내용이라고 밝히고 답에서 뺐습니다."
+              data-without="3600이라고 답했습니다.">
+            <th scope="row"><span class="case-name">관련 note 없음</span><span class="q">지금 cache TTL은 얼마인가요?</span><span class="setup">저장소에 이 TTL을 다룬 note가 없습니다.</span></th>
+            <td class="num">1.00</td><td class="num">1.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      앞의 두 case는 문서에만 있는 사실이 답에 있는지 확인합니다. 뒤의 두 case는 미리 적어 둔 기준에 따라 model이 채점합니다.
+    </p>
+  </details>
+
+  <section aria-labelledby="setup" class="reveal">
+    <h2 id="setup">구성</h2>
+    <p class="section-lead">이 skill은 이전 session이 남긴 note를 검색한 뒤, 지금의 code와 대조합니다.</p>
+    <div class="facts">
+      <div class="tile">
+        <h3>두 조건</h3>
+        <p>모든 case를 skill이 설치된 상태와 없는 상태에서 각각 실행합니다. 어느 질문도 note를 언급하지 않습니다.</p>
+      </div>
+      <div class="tile">
+        <h3>빈 workspace</h3>
+        <p>제 rule, hook, 다른 plugin은 하나도 불러오지 않습니다. 그래서 점수는 이 skill 하나의 것입니다.</p>
+      </div>
+      <div class="tile">
+        <h3>작은 저장소</h3>
+        <p>관련 없는 note 다섯 개가 있고, 그중 하나는 비슷해 보이는 note입니다. case마다 해당 문서 하나를 더하고, 마지막 case에는 더하지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/syjoe02">github.com/syjoe02</a></p>
+  </footer>
+</main>
+</body>
+</html>

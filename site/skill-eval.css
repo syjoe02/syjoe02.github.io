@@ -1,0 +1,153 @@
+/* Case study page (skill-eval.html), loaded after style.css, which holds the look both pages
+   share. Only what this page alone has is here: the replay and the results table. */
+
+.eval {
+  --with: var(--accent);        /* marks of the arm that has the skill */
+  --without: var(--text-muted); /* context grey for the baseline arm; both arms are also named in text */
+}
+
+/* This page has a Pause, so its background and title keep moving until it is pressed (WCAG 2.2.2) */
+.eval .aurora span:first-child { animation: drift-a 26s ease-in-out infinite alternate; }
+.eval .aurora span:last-child { animation: drift-b 32s ease-in-out infinite alternate; }
+.eval .grad { animation: sheen 7s linear infinite; }
+.eval.paused .aurora span, .eval.paused .grad, .eval.paused .replay::before { animation-play-state: paused; }
+
+/* Replay panel. skill-eval.js sets .run, .done and .still; a transition is declared on the
+   state it leads to, so taking a class away resets at once and the next case starts clean. */
+.replay {
+  --run: 2.4s;
+  position: relative; margin-top: 40px; padding: 18px 20px 14px; border-radius: 20px; background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.45); animation: rise 0.8s var(--ease) 0.22s backwards;
+}
+.replay[hidden] { display: none; }
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.replay::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--spin), var(--border) 0 55%, var(--accent) 70%, var(--claude) 82%, var(--border) 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: spin 9s linear infinite;
+}
+@keyframes spin { to { --spin: 360deg; } }
+
+.replay-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.replay-title { display: inline-flex; align-items: center; gap: 8px; font: 0.75rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.replay-title::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.replay.playing .replay-title::before { background: var(--claude); animation: ping 1.6s ease-out infinite; }
+@keyframes ping { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--claude) 60%, transparent); } to { box-shadow: 0 0 0 8px transparent; } }
+.replay-tabs { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; }
+.replay-tabs button, .replay-toggle {
+  font: inherit; font-size: 0.8125rem; color: var(--text-secondary); background: transparent; cursor: pointer;
+  border: 1px solid transparent; border-radius: 999px; padding: 5px 12px; transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.replay-tabs button { position: relative; overflow: hidden; }
+.replay-tabs button:hover, .replay-toggle:hover { color: var(--text-primary); background: var(--code-bg); }
+.replay-tabs button[aria-pressed="true"] { color: var(--text-primary); background: var(--code-bg); border-color: var(--border); }
+/* The playing case's tab fills over the time skill-eval.js gives that case */
+.replay-tabs button::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--accent), var(--claude)); transform: scaleX(0); transform-origin: left; }
+.replay-tabs button.playing::after { animation: fill var(--case-ms, 8s) linear forwards; }
+@keyframes fill { to { transform: scaleX(1); } }
+.replay-toggle { border-color: var(--border); min-width: 4.75em; }
+
+.replay-q { margin: 18px 0 4px; min-height: 1.35em; font: 600 clamp(1.05rem, 2.6vw, 1.375rem)/1.35 var(--mono); letter-spacing: -0.01em; }
+.replay-q::before { content: '›'; margin-right: 10px; color: var(--accent); }
+.caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -0.15em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.replay.done .caret { display: none; }
+.replay-setup { margin: 0; min-height: 1.6em; color: var(--text-muted); font-size: 0.875rem; }
+.replay-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--gridline); color: var(--text-muted); font-size: 0.75rem; }
+
+.lanes { margin-top: 14px; border-top: 1px solid var(--gridline); }
+.lane { --lane: var(--with); display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 16px; padding: 14px 0 12px; }
+.lane + .lane { border-top: 1px solid var(--gridline); }
+/* The three stage names sit once, above the lanes, in line with the steps under them */
+.stages { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 0 144px; color: var(--text-muted); font: 0.75rem var(--mono); }
+.stages span { justify-self: center; white-space: nowrap; }
+.lane[data-arm="without"] { --lane: var(--without); }
+.lane-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+.lane-name::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lane); }
+
+/* A track is three steps on a rail. The pulse crosses it in --run and each step lights as it passes. */
+.track { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; height: 22px; }
+.rail { position: absolute; left: 0; right: calc(100% / 6); top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--gridline); overflow: hidden; }
+.rail i { display: block; width: 0; height: 100%; background: var(--lane); }
+.pulse {
+  position: absolute; top: 50%; left: 0; z-index: 2; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; opacity: 0;
+  background: var(--lane); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lane) 25%, transparent), 0 0 18px 4px color-mix(in srgb, var(--lane) 55%, transparent);
+}
+.node { position: relative; z-index: 1; justify-self: center; width: 14px; height: 14px; border: 2px solid var(--border); border-radius: 50%; background: var(--surface-1); }
+/* The baseline has no step that leads to the notes */
+.node.unseen { border-style: dashed; opacity: 0.6; }
+.replay.run .rail i { width: 100%; transition: width var(--run) linear; }
+.replay.run .pulse { left: calc(100% * 5 / 6); opacity: 1; transition: left var(--run) linear, opacity 0.2s; }
+.replay.run .node:not(.unseen) {
+  color: var(--text-primary); border-color: color-mix(in srgb, var(--lane) 60%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lane) 14%, transparent); transition: color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+/* The rail ends at the last step. Step centres sit at 1/5, 3/5 and the end of it. */
+.replay.run .node:nth-last-child(3) { transition-delay: calc(var(--run) / 5); }
+.replay.run .node:nth-last-child(2) { transition-delay: calc(var(--run) * 3 / 5); }
+.replay.run .node:last-child { transition-delay: calc(var(--run) * 0.92); }
+.replay.done .pulse { opacity: 0; }
+/* Without this the step's own delay would hold its pass or fail ring back by another --run */
+.replay.done .lane .node:last-child { transition-delay: 0s; }
+.replay.done .lane[data-tone="pass"] .node:last-child { background: var(--good); border-color: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
+.replay.done .lane[data-tone="fail"] .node:last-child { background: var(--bad); border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+
+.lane-out { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-height: 3.1em; margin: 6px 0 0; font-size: 0.875rem; color: var(--text-secondary); opacity: 0; transform: translateY(6px); }
+.replay.done .lane-out { opacity: 1; transform: none; transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
+.verdict { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); white-space: nowrap; }
+
+/* One dot is one run: filled passed, hollow did not */
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+.dots i.on { background: var(--good); box-shadow: none; }
+.replay.still * { transition: none !important; }
+
+/* Text cards */
+.eval .tiles { margin-top: 28px; }
+.tiles.pair { grid-template-columns: repeat(2, 1fr); }
+.eval .tile :is(p, ul):not(.tile-label, .tile-value, .delta) { color: var(--text-secondary); font-size: 0.9375rem; }
+.eval .tile > p:last-child { margin-bottom: 0; }
+.eval .tile h3 + p { margin-top: 0; }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+
+/* Results table: the numbers are in the HTML; skill-eval.js adds the run dots beside them */
+.results { width: 100%; border-collapse: collapse; }
+.results th, .results td { padding: 16px 0; border-top: 1px solid var(--gridline); text-align: left; vertical-align: top; font-weight: 400; }
+.results thead th { border-top: 0; padding: 10px 0; color: var(--text-muted); font-size: 0.8125rem; }
+.results .num { text-align: right; padding-left: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.results th[scope="row"] span { display: block; }
+.results .case-name { font-weight: 600; }
+.results .q { margin-top: 2px; font: 0.8125rem var(--mono); color: var(--text-secondary); }
+.results .q::before { content: '› '; color: var(--accent); }
+.results .setup { color: var(--text-muted); font-size: 0.8125rem; }
+.results .dots { margin-right: 10px; }
+
+@media (max-width: 760px) {
+  .facts { grid-template-columns: 1fr; }
+  .lane { grid-template-columns: 1fr; row-gap: 6px; }
+  .stages { margin-left: 0; }
+  .lane-out { grid-column: 1; min-height: 4.4em; }
+  .replay-q { min-height: 2.7em; }
+  .replay-setup { min-height: 3.2em; }
+  /* Phone: the bar's tabs get their own row, and each table row becomes the case over its two numbers */
+  .replay-tabs { order: 3; flex-basis: 100%; }
+  .replay-toggle { margin-left: auto; }
+  .results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .results tbody tr { display: grid; grid-template-columns: repeat(2, 1fr); padding: 14px 0; border-top: 1px solid var(--gridline); }
+  .results tbody tr:first-child { border-top: 0; }
+  .results tbody th, .results tbody td { border: 0; padding: 0; }
+  .results tbody th { grid-column: 1 / -1; padding-bottom: 12px; }
+  .results td.num { text-align: left; }
+  .results td.num::before { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 0.75rem; font-weight: 400; }
+  .results td:nth-child(2)::before { content: '있음'; }
+  .results td:nth-child(3)::before { content: '없음'; }
+  .results .dots { margin-right: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret { display: none; }
+}
