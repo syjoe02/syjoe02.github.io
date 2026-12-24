@@ -26,9 +26,9 @@ const recorded = {
   fixed: findings.fixed,
   deferred: findings.deferred,
   dismissed: findings.dismissed,
-  fired: `${evalRun.skillFired.runs} / ${evalRun.skillFired.of}`,
-  withNotes: `${asked}번 중 ${passed('with')}번`,
-  withoutNotes: `${asked}번 중 ${passed('without')}번`,
+  fired: `${evalRun.skillFired.runs} of ${evalRun.skillFired.of}`,
+  withNotes: `${passed('with')} of ${asked}`,
+  withoutNotes: `${passed('without')} of ${asked}`,
 };
 
 test('every figure on the main page is the recorded one', () => {

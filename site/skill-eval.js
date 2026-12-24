@@ -17,7 +17,7 @@ function el(tag, className, text) {
 
 function dots({ passed, runs }, offset = 0) {
   const wrap = el('span', 'dots');
-  wrap.title = `run ${runs}번 중 ${passed}번 pass`;
+  wrap.title = `${passed} of ${runs} runs passed`;
   wrap.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < runs; i += 1) {
     const dot = el('i', i < passed ? 'on' : '');
@@ -79,7 +79,7 @@ function startReplay(panel, cases) {
     for (const arm of ARMS) {
       const result = c[arm];
       lanes[arm].dataset.tone = result.tone;
-      lanes[arm].querySelector('.verdict').textContent = `${result.runs}번 중 ${result.passed}번 pass`;
+      lanes[arm].querySelector('.verdict').textContent = `${result.passed} of ${result.runs} passed`;
       lanes[arm].querySelector('.lane-line').textContent = result.line;
     }
     panel.classList.remove('run', 'done', 'still');
@@ -118,7 +118,7 @@ function startReplay(panel, cases) {
 
   function setPlaying(on) {
     playing = on;
-    toggle.textContent = on ? '일시정지' : '재생';
+    toggle.textContent = on ? 'Pause' : 'Play';
     panel.classList.toggle('playing', on);
     document.body.classList.toggle('paused', !on);
     sync();

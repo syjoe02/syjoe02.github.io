@@ -143,8 +143,8 @@
   .results tbody th { grid-column: 1 / -1; padding-bottom: 12px; }
   .results td.num { text-align: left; }
   .results td.num::before { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 0.75rem; font-weight: 400; }
-  .results td:nth-child(2)::before { content: '있음'; }
-  .results td:nth-child(3)::before { content: '없음'; }
+  .results td:nth-child(2)::before { content: 'With'; }
+  .results td:nth-child(3)::before { content: 'Without'; }
   .results .dots { margin-right: 8px; }
 }
 

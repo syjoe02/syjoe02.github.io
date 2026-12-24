@@ -36,7 +36,7 @@ test('the summary cards show the recorded cost per run and how often the skill f
   const shown = [
     `$${costPerRun.with.toFixed(2)}`,
     `$${costPerRun.without.toFixed(2)}`,
-    `${skillFired.runs} / ${skillFired.of}`,
+    `${skillFired.runs} of ${skillFired.of}`,
   ];
   for (const text of shown) assert.ok(page.includes(text), `page does not show ${text}`);
 });
