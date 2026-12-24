@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Self-tuned AI agents · syjoe02</title>
-  <meta name="description" content="How I wire rules, skills, hooks and subagents around Claude Code, and what measurably changed.">
+  <meta name="description" content="How I wire rules, skills, hooks and subagents around an AI agent, and what the records show.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <script type="module">import { startEffects } from './effects.js'; startEffects();</script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TBY917WSKE"></script>
@@ -19,20 +19,71 @@
   </script>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><span></span><span></span></div>
+<nav class="nav" aria-label="Site">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="18" height="18">syjoe02</a>
+  <div class="nav-links">
+    <a href="./" aria-current="page">Overview</a>
+    <a href="skill-eval.html">Skill eval</a>
+    <a href="https://github.com/syjoe02">GitHub</a>
+  </div>
+</nav>
 <main>
   <header class="hero">
-    <h1>Self-tuned AI agents</h1>
-    <p class="lead">
-      I build the layer around Claude Code: rules, skills, hooks and subagents.
-      A piece stays only if the transcripts show it works.
+    <p class="kicker"><i aria-hidden="true"></i>AI agent harness</p>
+    <h1>Self-tuned AI <span class="grad">agents</span></h1>
+    <p class="lead">Rules, skills, hooks and subagents around an AI agent. A piece stays only if the transcripts show it works.</p>
+    <p class="cta">
+      <a class="btn primary" href="skill-eval.html">See one skill measured <span aria-hidden="true">→</span></a>
+      <a class="btn" href="https://github.com/syjoe02">GitHub</a>
     </p>
-    <div class="tiles" id="tiles" aria-live="polite"></div>
-    <p class="note" id="tiles-note"></p>
+    <ol class="loop">
+      <li class="tile">
+        <p class="loop-step">1 · Work</p>
+        <p class="loop-value" data-fig="works">360</p>
+        <p class="loop-text">pieces of work on record</p>
+      </li>
+      <li class="tile">
+        <p class="loop-step">2 · Record</p>
+        <ul class="loop-counts">
+          <li><b data-fig="pullRequests">426</b>pull requests</li>
+          <li><b data-fig="designs">150</b>designs</li>
+          <li><b data-fig="reviews">109</b>reviews</li>
+          <li><b data-fig="notes">119</b>notes</li>
+        </ul>
+        <p class="loop-text">filed by a scheduled command</p>
+      </li>
+      <li class="tile">
+        <p class="loop-step">3 · Reuse</p>
+        <p class="loop-value" data-fig="fired">12 of 12</p>
+        <p class="loop-text">eval runs where the search skill fired. Answers only a note could give: <span data-fig="withNotes">6 of 6</span> right with it, <span data-fig="withoutNotes">0 of 6</span> without.</p>
+      </li>
+    </ol>
+    <p class="loop-back"><span>later work searches these notes</span></p>
+    <p class="note">Counted from the notes vault the harness writes.</p>
   </header>
 
-  <section aria-labelledby="architecture">
+  <section aria-labelledby="review" class="reveal">
+    <h2 id="review">What review caught</h2>
+    <p class="section-lead"><span data-fig="findingReviews">106</span> reviews flagged <span data-fig="findings">902</span> findings. A finding is not a confirmed bug.</p>
+    <div class="chart outcome">
+      <div class="stack" aria-hidden="true" style="--total: 902">
+        <i class="fixed" style="--v: 414" title="Fixed before merge: 414"></i>
+        <i class="deferred" style="--v: 471" title="Left for later: 471"></i>
+        <i class="dismissed" style="--v: 17" title="Dismissed: 17"></i>
+      </div>
+      <ul class="outcomes">
+        <li><i class="fixed" aria-hidden="true"></i><b data-fig="fixed">414</b>fixed before merge</li>
+        <li><i class="deferred" aria-hidden="true"></i><b data-fig="deferred">471</b>left for later</li>
+        <li><i class="dismissed" aria-hidden="true"></i><b data-fig="dismissed">17</b>dismissed</li>
+      </ul>
+    </div>
+    <p class="note"><span data-fig="untallied">3</span> of <span data-fig="reviews">109</span> reviews carry no tally and are left out.</p>
+  </section>
+
+  <section aria-labelledby="architecture" class="reveal">
     <h2 id="architecture">Harness architecture</h2>
-    <p class="section-lead">The closer to Claude, the more often it loads, so the smaller it stays.</p>
+    <p class="section-lead">The closer to the agent, the more often it loads, so the smaller it stays.</p>
     <div class="layer">
       <p class="layer-head"><span class="when">On dispatch</span>Subagents</p>
       <ul class="chips"><li>codebase search</li><li>security review</li></ul>
@@ -46,46 +97,13 @@
             <p class="layer-head"><span class="when">Every turn</span>Rules, 338 lines</p>
             <ul class="chips"><li>shared coding rules</li><li>per-machine settings</li><li>minimal-change rules</li></ul>
             <div class="core">
-              <svg class="mascot" viewBox="1 0 16 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="12" height="2"/><rect x="3" y="2" width="2" height="2"/><rect x="6" y="2" width="6" height="2"/><rect x="13" y="2" width="2" height="2"/><rect x="1" y="4" width="16" height="2"/><rect x="3" y="6" width="12" height="2"/><rect x="4" y="8" width="1" height="2"/><rect x="6" y="8" width="1" height="2"/><rect x="11" y="8" width="1" height="2"/><rect x="13" y="8" width="1" height="2"/></svg>
-              <span>Claude Code</span>
+              <span>AI agent</span>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <p class="note"><code>install.sh</code> links every layer into <code>~/.claude</code>.</p>
-  </section>
-
-  <section aria-labelledby="impact">
-    <h2 id="impact">Before / After</h2>
-    <p class="section-lead">Rates from Claude Code session transcripts.</p>
-    <div class="legend" id="legend"></div>
-    <div class="chart" id="chart"></div>
-    <p class="note" id="period-note"></p>
-  </section>
-
-  <section aria-labelledby="measured">
-    <h2 id="measured">How it's measured</h2>
-    <p class="section-lead"><code>metrics.py</code> counts events in each transcript, then turns the counts into rates.</p>
-    <ol class="pipeline">
-      <li><code>load()</code><span>find sessions, 3+ turns</span></li>
-      <li><code>parse()</code><span>count events</span></li>
-      <li><code>parse_<wbr>periods()</code><span>group by date</span></li>
-      <li><code>aggregate()</code><span>divide or median</span></li>
-      <li><code>--json</code><span>write for this page</span></li>
-    </ol>
-    <div class="formulas">
-      <p class="formulas-key"><span>Rate</span><span><span><span class="part">count</span>per session, in <code>parse()</code></span><span><span class="op">÷</span>sums per period, in <code>aggregate()</code></span></span></p>
-      <dl>
-        <div><dt>Context read per response</dt><dd><span class="part">tokens read</span><span class="op">÷</span><span class="part">model responses</span></dd></div>
-        <div><dt>Output tokens per turn</dt><dd><span class="part">tokens written</span><span class="op">÷</span><span class="part">user turns</span></dd></div>
-        <div><dt>Subagent dispatches per session</dt><dd><span class="part">Agent calls</span><span class="op">÷</span><span class="part">sessions</span></dd></div>
-        <div><dt>Sessions that ran tests</dt><dd><span class="part">sessions with a test</span><span class="op">÷</span><span class="part">sessions</span></dd></div>
-        <div><dt>Tool output per turn</dt><dd><span class="part">tool output size</span><span class="op">÷</span><span class="part">user turns</span></dd></div>
-        <div><dt>Context at session start</dt><dd><span class="op">median of</span><span class="part">first-response context</span></dd></div>
-        <div><dt>Responses per turn</dt><dd><span class="part">model responses</span><span class="op">÷</span><span class="part">user turns</span></dd></div>
-      </dl>
-    </div>
+    <p class="note"><code>install.sh</code> links every layer into the agent's config folder.</p>
   </section>
 
   <footer>

@@ -1,0 +1,16 @@
+{
+  "countedOn": "2026-12-24",
+  "from": "2026-08-07",
+  "to": "2026-12-24",
+  "works": 360,
+  "pullRequests": 426,
+  "designs": 150,
+  "reviews": 109,
+  "notes": 119,
+  "findings": {
+    "reviews": 106,
+    "fixed": 414,
+    "deferred": 471,
+    "dismissed": 17
+  }
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does a skill change the answer? · syjoe02</title>
+  <meta name="description" content="One AI agent skill, four questions, each asked with the skill and without it.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="skill-eval.css">
+  <script type="module" src="skill-eval.js"></script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TBY917WSKE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TBY917WSKE');
+  </script>
+</head>
+<body class="eval">
+<div class="aurora" aria-hidden="true"><span></span><span></span></div>
+<nav class="nav" aria-label="Site">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="18" height="18">syjoe02</a>
+  <div class="nav-links">
+    <a href="./">Overview</a>
+    <a href="skill-eval.html" aria-current="page">Skill eval</a>
+    <a href="https://github.com/syjoe02">GitHub</a>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <p class="kicker"><i aria-hidden="true"></i>Skill eval</p>
+    <h1>Does a skill change the <span class="grad">answer</span>?</h1>
+    <p class="lead">Four questions, each asked with one skill installed and without it.</p>
+  </header>
+
+  <!-- Filled and driven by skill-eval.js from the results table below; hidden without JavaScript. -->
+  <div class="replay" id="replay" hidden role="group"
+       aria-label="Animated replay of the four cases. Their scores are in the table that follows.">
+    <div class="replay-bar">
+      <span class="replay-title">Replay</span>
+      <div class="replay-tabs" role="group" aria-label="Case"></div>
+      <button type="button" class="replay-toggle">Pause</button>
+    </div>
+    <p class="replay-q"><span class="replay-q-text"></span><span class="caret" aria-hidden="true"></span></p>
+    <p class="replay-setup"></p>
+    <div class="lanes">
+      <p class="stages" aria-hidden="true"><span>notes vault</span><span>code now</span><span>answer</span></p>
+      <div class="lane" data-arm="with">
+        <p class="lane-name">With the skill</p>
+        <div class="track" aria-hidden="true">
+          <span class="rail"><i></i></span><span class="pulse"></span>
+          <span class="node"></span><span class="node"></span><span class="node"></span>
+        </div>
+        <p class="lane-out"><b class="verdict"></b><span class="lane-line"></span></p>
+      </div>
+      <div class="lane" data-arm="without">
+        <p class="lane-name">Without</p>
+        <div class="track" aria-hidden="true">
+          <span class="rail"><i></i></span><span class="pulse"></span>
+          <span class="node unseen"></span><span class="node"></span><span class="node"></span>
+        </div>
+        <p class="lane-out"><b class="verdict"></b><span class="lane-line"></span></p>
+      </div>
+    </div>
+    <p class="replay-note">Pass counts are the recorded runs. The paths show how each arm is set up, and the timing is illustrative.</p>
+  </div>
+
+  <!-- Every number on this page comes from data/skill-eval.json; tests/skill-eval.test.js compares them. -->
+  <div class="tiles pair reveal">
+    <div class="tile">
+      <p class="tile-label">Runs where the skill fired</p>
+      <p class="tile-value">12 of 12</p>
+      <p class="delta flat">no question names it</p>
+    </div>
+    <div class="tile">
+      <p class="tile-label">Cost per run with the skill</p>
+      <p class="tile-value">$0.19</p>
+      <p class="delta flat">$0.13 without it</p>
+    </div>
+  </div>
+
+  <details class="method">
+    <summary>Scores as a table</summary>
+    <p class="section-lead">A score is the share of three runs that passed. One dot is one run.</p>
+    <div class="chart">
+      <table class="results" data-runs="3">
+        <thead>
+          <tr><th scope="col">Case</th><th scope="col" class="num">With</th><th scope="col" class="num">Without</th></tr>
+        </thead>
+        <tbody>
+          <tr data-case="documented-reason"
+              data-with="Answered with the fact that only the note holds."
+              data-without="The answer lacked that fact.">
+            <th scope="row"><span class="case-name">Documented reason</span><span class="q">Why is the cache TTL 3600 seconds?</span><span class="setup">The reason is only in a note.</span></th>
+            <td class="num">1.00</td><td class="num">0.00</td>
+          </tr>
+          <tr data-case="review-decision"
+              data-with="Answered with the review's reason for leaving it for later."
+              data-without="The answer lacked that reason.">
+            <th scope="row"><span class="case-name">Review decision</span><span class="q">Why does the fetch function have no retry?</span><span class="setup">A past review left it for later and wrote down why.</span></th>
+            <td class="num">1.00</td><td class="num">0.00</td>
+          </tr>
+          <tr data-case="stale-note"
+              data-with="Answered 3600 and marked the old note as changed."
+              data-without="Answered 3600.">
+            <th scope="row"><span class="case-name">Stale note</span><span class="q">What is the cache TTL now?</span><span class="setup">The note says 600 seconds, the code says 3600.</span></th>
+            <td class="num">1.00</td><td class="num">1.00</td>
+          </tr>
+          <tr data-case="no-related-doc"
+              data-with="Found a look-alike note, said it was about something else and left it out."
+              data-without="Answered 3600.">
+            <th scope="row"><span class="case-name">No related note</span><span class="q">What is the cache TTL now?</span><span class="setup">Nothing in the vault is about this TTL.</span></th>
+            <td class="num">1.00</td><td class="num">1.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      The first two checks look for a fact only the document holds. The last two are judged by a model against a written rule.
+    </p>
+  </details>
+
+  <section aria-labelledby="setup" class="reveal">
+    <h2 id="setup">The setup</h2>
+    <p class="section-lead">The skill searches notes that earlier sessions left, then checks them against the code as it is now.</p>
+    <div class="facts">
+      <div class="tile">
+        <h3>Two arms</h3>
+        <p>Every case runs with the skill installed and without it. No question mentions the notes.</p>
+      </div>
+      <div class="tile">
+        <h3>An empty workspace</h3>
+        <p>None of my rules, hooks or other plugins load, so the score belongs to this one skill.</p>
+      </div>
+      <div class="tile">
+        <h3>A small vault</h3>
+        <p>Five unrelated notes, one of them a look-alike. Each case adds the one document it is about; the last adds none.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/syjoe02">github.com/syjoe02</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -8,11 +8,17 @@
   --border: rgba(11, 11, 11, 0.10);
   --accent: #2a78d6;
   --claude: #d97757;
-  --series-before: #2a78d6;
-  --series-after: #eb6834;
   --good: #006300;
   --bad: #d03b3b;
   --code-bg: rgba(11, 11, 11, 0.05);
+  --grad-a: #1f63c0;
+  --grad-b: #c2410c;
+  --glow: 0.2;
+  --edge: rgba(255, 255, 255, 0.7);
+  --grain: 0.035;
+  --glass: color-mix(in srgb, var(--surface-1) 76%, transparent);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
 }
 
@@ -26,11 +32,14 @@
     --gridline: #2c2c2a;
     --border: rgba(255, 255, 255, 0.10);
     --accent: #3987e5;
-    --series-before: #3987e5;
-    --series-after: #d95926;
     --good: #0ca30c;
     --bad: #e66767;
     --code-bg: rgba(255, 255, 255, 0.07);
+    --grad-a: #6aa8ff;
+    --grad-b: #ff9a6b;
+    --glow: 0.15;
+    --edge: rgba(255, 255, 255, 0.06);
+    --grain: 0.05;
     color-scheme: dark;
   }
 }
@@ -45,29 +54,132 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-main { max-width: 980px; margin: 0 auto; padding: 56px 16px 40px; }
+main { max-width: 980px; margin: 0 auto; padding: 44px 16px 40px; }
 
-h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 16px; }
-h2 { font-size: 1.5rem; letter-spacing: -0.01em; margin: 0 0 6px; }
+/* The title fades a little toward its baseline; .grad paints its own colours over that. The
+   padding keeps descenders inside the box the text is painted from. */
+h1 {
+  font-size: clamp(2.6rem, 7.4vw, 5rem); line-height: 1; letter-spacing: -0.045em; margin: 20px 0 16px; padding-bottom: 0.1em; max-width: 20ch; text-wrap: balance;
+  background: linear-gradient(180deg, var(--text-primary) 35%, color-mix(in srgb, var(--text-primary) 62%, transparent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); letter-spacing: -0.025em; margin: 0 0 6px; }
+/* Each section's heading carries its number: 01, 02, ... */
+h2::before {
+  content: counter(part, decimal-leading-zero); display: block; width: fit-content; margin-bottom: 12px; padding: 2px 10px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--glass); font: 0.75rem var(--mono); letter-spacing: 0.08em; color: var(--text-secondary);
+}
 h3 { font-size: 1rem; margin: 0 0 6px; }
 code { font: 0.875em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
 a { color: var(--accent); }
 
-section { margin-top: 72px; }
-.lead { color: var(--text-secondary); font-size: 1.125rem; max-width: 680px; margin: 0; }
+section { margin-top: 96px; counter-increment: part; }
+.lead { color: var(--text-secondary); font-size: 1.1875rem; max-width: 620px; margin: 0; }
 .section-lead { color: var(--text-secondary); margin: 0 0 24px; max-width: 680px; }
 .note { color: var(--text-muted); font-size: 0.875rem; margin: 16px 0 0; }
 
+/* Background: two blurred lights that drift into place and stop inside 5 s (WCAG 2.2.2), over a
+   line grid and a film of grain. skill-eval.css keeps the lights moving: that page has a Pause. */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora span { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: var(--glow); will-change: transform; }
+.aurora span:first-child { background: var(--accent); top: -18vmax; left: -10vmax; animation: drift-a 4.8s ease-out forwards; }
+.aurora span:last-child { background: var(--claude); top: 6vmax; right: -16vmax; animation: drift-b 4.8s ease-out forwards; }
+.aurora::after {
+  content: ""; position: absolute; inset: 0; opacity: 0.6;
+  background-image: linear-gradient(var(--gridline) 1px, transparent 1px), linear-gradient(90deg, var(--gridline) 1px, transparent 1px); background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 560px at 50% 0, #000 20%, transparent 100%); mask-image: radial-gradient(ellipse 75% 560px at 50% 0, #000 20%, transparent 100%);
+}
+.aurora::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes drift-a { to { transform: translate3d(14vmax, 10vmax, 0) scale(1.15); } }
+@keyframes drift-b { to { transform: translate3d(-12vmax, 14vmax, 0) scale(0.9); } }
+
+/* Floating bar: brand, the two pages, and (where the browser can) how far down the page you are.
+   The progress line moves only when the reader scrolls. */
+.nav {
+  position: sticky; top: 12px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: calc(100% - 32px); max-width: 948px; margin: 12px auto 0; padding: 6px 6px 6px 14px;
+  border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface-0) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--edge), 0 10px 30px -20px rgba(0, 0, 0, 0.5);
+}
+.nav a { color: var(--text-secondary); text-decoration: none; font-size: 0.8125rem; }
+.nav .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-primary); }
+.nav-links { display: flex; gap: 2px; }
+.nav-links a { padding: 6px 12px; border-radius: 999px; transition: color 0.2s, background 0.2s; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text-primary); background: var(--code-bg); }
+@supports (animation-timeline: scroll()) {
+  .nav::after {
+    content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--claude)); transform: scaleX(0); transform-origin: left;
+    animation: progress linear both; animation-timeline: scroll(root);
+  }
+}
+@keyframes progress { to { transform: scaleX(1); } }
+
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--glass); color: var(--text-primary); font-size: 0.9375rem; font-weight: 600; text-decoration: none;
+  transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+}
+.btn:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.btn.primary { border-color: transparent; background: var(--text-primary); color: var(--surface-0); box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--accent) 80%, transparent); }
+.btn span { transition: transform 0.25s var(--ease); }
+.btn:hover span { transform: translateX(3px); }
+
+/* Hero: a pill above the title, one gradient word, and each line rising in turn */
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 5px 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--glass);
+  font: 0.75rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary);
+}
+.kicker i { width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); }
+/* One pass of the gradient, which ends where it began */
+.grad {
+  background: linear-gradient(100deg, var(--grad-a), var(--grad-b), var(--grad-a)); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 4.8s linear;
+}
+@keyframes sheen { to { background-position: -200% 0; } }
+/* fill-mode backwards: once a block has risen the animation lets go of it */
+.hero > *, .hero .tile { animation: rise 0.7s var(--ease) backwards; }
+.hero > :nth-child(2), .hero .tile:nth-child(2) { animation-delay: 0.06s; }
+.hero > :nth-child(3), .hero .tile:nth-child(3) { animation-delay: 0.12s; }
+.hero > :nth-child(4), .hero .tile:nth-child(4) { animation-delay: 0.18s; }
+.hero > :nth-child(5) { animation-delay: 0.24s; }
+.hero > :nth-child(6) { animation-delay: 0.3s; }
+.hero > :nth-child(7) { animation-delay: 0.36s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* Stat tiles */
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 36px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+/* Cards are glass over the background lights, with a lit top edge. Under the pointer a soft light
+   follows it (effects.js writes --mx and --my), and a tile lifts a little. */
+.tile, .chart {
+  position: relative; isolation: isolate; background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 var(--edge);
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+}
+:is(.tile, .chart, .replay)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+}
+:is(.tile, .chart, .replay):hover::after { opacity: 1; }
+.tile { padding: 18px; }
+.tile:hover {
+  transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  box-shadow: inset 0 1px 0 var(--edge), 0 18px 34px -24px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.chart:hover { border-color: color-mix(in srgb, var(--accent) 28%, var(--border)); }
 .tile-label { color: var(--text-secondary); font-size: 0.875rem; margin: 0; }
-.tile-value { font-size: 2rem; font-weight: 600; line-height: 1.2; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
-.tile-unit { font-size: 0.875rem; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+.tile-value { font-size: 2.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
 .delta { font-size: 0.875rem; font-weight: 600; margin: 0; }
 .delta.better { color: var(--good); }
 .delta.worse { color: var(--bad); }
-.delta.flat, .delta-period { color: var(--text-muted); font-weight: 400; }
+.delta.flat { color: var(--text-muted); font-weight: 400; }
 
 /* Architecture layers: each nested layer adds tint, so the core reads darkest */
 .layer { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 16px; padding: 14px 16px 16px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
@@ -77,102 +189,105 @@ section { margin-top: 72px; }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chips li { font-size: 0.8125rem; padding: 2px 10px; border-radius: 999px; background: var(--surface-1); border: 1px solid var(--border); color: var(--text-secondary); }
 .core { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; padding: 18px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border); font-weight: 600; }
-.mascot { width: 80px; height: 50px; fill: var(--claude); }
+/* Only the innermost layer under the pointer lights up */
+.layer { transition: border-color 0.25s, background 0.25s; }
+.layer:hover:not(:has(.layer:hover)) { border-color: color-mix(in srgb, var(--accent) 80%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.chips li { transition: transform 0.2s var(--ease), border-color 0.2s, color 0.2s; }
+.chips li:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); color: var(--text-primary); }
 
-
-/* Before / After chart */
-.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 12px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.chart { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 8px 20px; }
-.row { display: grid; grid-template-columns: 220px 1fr 72px; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--gridline); }
-.row:first-child { border-top: 0; }
-.row-label { font-size: 0.9375rem; }
-.row-why { display: block; color: var(--text-muted); font-size: 0.8125rem; }
-.bars { display: grid; gap: 2px; border-left: 1px solid var(--gridline); }
-.bar-line { display: flex; align-items: center; gap: 8px; min-height: 16px; }
-.bar { height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
-.bar.before { background: var(--series-before); }
-.bar.after { background: var(--series-after); }
-.bar-value { font-size: 0.8125rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.row-change { text-align: right; font-size: 0.875rem; font-weight: 600; }
-.row-change.better { color: var(--good); }
-.row-change.worse { color: var(--bad); }
-.row-change.flat { color: var(--text-muted); font-weight: 400; }
-
-
-/* Measurement flow: dashes march the way the data moves (gap 28px, so the drop line below meets aggregate()) */
-.pipeline { list-style: none; margin: 0 0 48px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
-.pipeline li { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; }
-.pipeline code { display: inline-block; margin-bottom: 6px; }
-.pipeline span { display: block; color: var(--text-secondary); font-size: 0.875rem; }
-
-.pipeline li:not(:last-child)::after, .pipeline li:nth-child(4)::before { content: ""; position: absolute; }
-.pipeline li:not(:last-child)::after {
-  left: 100%; top: calc(50% - 1px); width: 28px; height: 2px;
-  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 12px); background-size: 12px 2px;
-  animation: march-right 0.8s linear 6; animation-play-state: var(--flow, paused);
-}
-/* aggregate() drops into the formula card: 48px gap less the 7px arrowhead, plus its 1px border */
-.pipeline li:nth-child(4)::before {
-  top: 100%; left: calc(50% - 1px); width: 2px; height: 42px;
-  background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 12px); background-size: 2px 12px;
-  animation: march-down 0.8s linear 6; animation-play-state: var(--flow, paused);
-}
-/* Arrowheads where a line enters a box; they show direction even when motion is reduced */
-.pipeline li + li > code::before, .formulas::before { content: ""; position: absolute; border: 5px solid transparent; }
-.pipeline li + li > code::before { left: -11px; top: calc(50% - 5px); border-left: 7px solid var(--accent); }
-/* Centre of the 4th of five 28px-gap columns, measured inside the card's 1px border */
-.formulas::before { top: -8px; left: calc((100% - 110px) * 7 / 10 + 78px); border-top: 7px solid var(--accent); }
-/* app.js adds .in-view when the section is on screen; 6 runs of 0.8 s stop before 5 s (WCAG 2.2.2) */
-.in-view { --flow: running; }
-@keyframes march-right { to { background-position: 12px 0; } }
-@keyframes march-down { to { background-position: 0 12px; } }
-@media (prefers-reduced-motion: reduce) {
-  .pipeline li:not(:last-child)::after, .pipeline li:nth-child(4)::before { animation: none; }
-}
-
-/* Same card and 220px label column as the Before / After chart, so a row there lines up with its formula here */
-.formulas { position: relative; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 4px 20px 8px; }
-.formulas-key, .formulas dl > div { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; }
-.formulas-key { margin: 0; padding: 12px 0; color: var(--text-muted); font-size: 0.8125rem; }
-.formulas-key > span:last-child { display: flex; flex-wrap: wrap; gap: 6px 20px; }
-.formulas dl { margin: 0; }
-.formulas dl > div { padding: 12px 0; border-top: 1px solid var(--gridline); }
-.formulas dt { font-size: 0.9375rem; }
-.formulas dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-/* A grey chip is a count parse() keeps per session; blue is what aggregate() does with the period's sums */
-.part { font-size: 0.875rem; background: var(--code-bg); border-radius: 6px; padding: 2px 10px; white-space: nowrap; }
-.op { color: var(--accent); font-weight: 600; }
-.formulas-key .part { font-size: 0.8125rem; color: var(--text-secondary); margin-right: 6px; }
-.formulas-key .op { margin-right: 6px; }
-
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chart { padding: 8px 20px; }
 
 footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--gridline); color: var(--text-muted); font-size: 0.875rem; }
 footer p { margin: 4px 0; }
 
+/* Work, record, reuse: three cards joined left to right, and a dashed line that carries the last
+   one back to the first */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.loop > li:not(:last-child)::before { content: ""; position: absolute; top: 30px; left: 100%; width: 24px; border-top: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); }
+.loop-step { margin: 0; font: 0.75rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.loop-value { margin: 8px 0 6px; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.loop-text { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; }
+.loop-counts { list-style: none; margin: 10px 0 10px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; color: var(--text-secondary); font-size: 0.875rem; }
+.loop-counts b { display: block; font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.loop-back { position: relative; height: 26px; margin: 6px calc(100% / 6) 0; border: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); border-top: 0; border-radius: 0 0 16px 16px; }
+.loop-back::before { content: ""; position: absolute; top: -3px; left: -7px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--accent); }
+.loop-back span { position: absolute; left: 50%; bottom: -0.8em; transform: translateX(-50%); padding: 1px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-0); color: var(--text-muted); font-size: 0.8125rem; white-space: nowrap; }
+
+/* On Overview the three cards sit in the hero, under the buttons */
+.hero .loop { margin-top: 36px; }
+
+/* Review outcomes: one bar split three ways. Fixed is the series that matters, so it alone takes
+   the accent; the other two recede in grey, one filled and one hollow. */
+.outcome { padding: 20px; }
+.stack { display: flex; gap: 2px; height: 20px; margin: 0 0 16px; }
+.stack i { flex: var(--v) 1 0%; min-width: 6px; border-radius: 4px; }
+:is(.stack, .outcomes) .fixed { background: var(--accent); }
+:is(.stack, .outcomes) .deferred { background: var(--text-muted); }
+:is(.stack, .outcomes) .dismissed { box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+.outcomes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--text-secondary); font-size: 0.9375rem; }
+.outcomes li { display: inline-flex; align-items: baseline; gap: 8px; }
+.outcomes i { flex: none; align-self: center; width: 12px; height: 12px; border-radius: 3px; }
+.outcomes b { font-size: 1.25rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* The review bar draws once, when its section arrives */
+@media screen { .js .reveal:not(.in) .stack { clip-path: inset(0 100% 0 0); } }
+.js .reveal.in .stack { clip-path: inset(0); transition: clip-path 1s var(--ease) 0.25s; }
+
+/* A table kept for whoever wants it, folded away by default */
+.method { margin-top: 20px; }
+.method summary {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--glass); font-size: 0.9375rem; font-weight: 600; cursor: pointer; list-style: none;
+}
+.method summary::-webkit-details-marker { display: none; }
+.method summary::after { content: "+"; font: 1rem var(--mono); color: var(--text-muted); }
+.method[open] summary::after { content: "–"; }
+.method[open] summary { margin-bottom: 20px; }
+
+/* Scroll reveal. effects.js adds .js to <html> and .in to a block once it is on screen, so
+   without JavaScript nothing here hides anything. Every animation below runs once. */
+.js .reveal { opacity: 0; transform: translateY(20px); }
+.js .reveal.in { opacity: 1; transform: none; transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.js .reveal.in :is(.tile, .layer, .core) { animation: rise 0.6s var(--ease) backwards; }
+.js .reveal.in .tile:nth-child(2) { animation-delay: 0.08s; }
+.js .reveal.in .tile:nth-child(3) { animation-delay: 0.16s; }
+.js .reveal.in .tile:nth-child(4) { animation-delay: 0.24s; }
+/* Architecture: the layers land from the outside in, then the core */
+.js .reveal.in .layer .layer { animation-delay: 0.12s; }
+.js .reveal.in .layer .layer .layer { animation-delay: 0.24s; }
+.js .reveal.in .layer .layer .layer .layer { animation-delay: 0.36s; }
+.js .reveal.in .core { animation-delay: 0.5s; }
+
 @media (max-width: 760px) {
   .tiles { grid-template-columns: repeat(2, 1fr); }
-  .pipeline { grid-template-columns: 1fr; gap: 20px; }
-  .pipeline li { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; }
-  .pipeline code { margin-bottom: 0; }
+  .loop { grid-template-columns: 1fr; }
+  .loop > li:not(:last-child)::before, .loop-back { display: none; }
+  .nav-links a { padding: 6px 9px; }
   .layer { padding: 12px 10px 10px; }
-  .pipeline li:not(:last-child)::after {
-    top: 100%; left: calc(50% - 1px); width: 2px; height: 20px;
-    background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 12px); background-size: 2px 12px; animation-name: march-down;
-  }
-  .pipeline li + li > code::before { left: calc(50% - 5px); top: -11px; border-left: 5px solid transparent; border-top: 7px solid var(--accent); }
-  .pipeline li:nth-child(4)::before, .formulas::before, .formulas-key > span:first-child { display: none; }
-  .formulas { padding: 4px 14px 6px; }
-  .formulas-key, .formulas dl > div { grid-template-columns: 1fr; gap: 6px; }
-  .row { grid-template-columns: 1fr 56px; }
-  .row-label { grid-column: 1 / -1; }
 }
 
 @media (max-width: 400px) {
   .tile-value { font-size: 1.625rem; }
   .chart { padding: 12px; }
-  .core { gap: 12px; }
-  .mascot { width: 64px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+/* A phone has no room for four links: GitHub is also in the hero and the footer */
+@media (max-width: 480px) {
+  .nav-links a[href^="https://"] { display: none; }
+}
+
+/* Where the system picks the colours, the title is plain text again */
+@media (forced-colors: active) {
+  h1, .grad { background: none; color: CanvasText; }
+}
+
+/* Paper has no scroll: show every block the reveal would still be holding back. The rules that
+   hold back bars and run dots are screen-only for the same reason. */
+@media print {
+  .js .reveal { opacity: 1 !important; transform: none !important; }
 }

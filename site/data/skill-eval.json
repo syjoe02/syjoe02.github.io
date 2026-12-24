@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-24",
+  "claudeVersion": "2.1.332",
+  "model": "claude-opus-5-5",
+  "runsPerArm": 3,
+  "runs": 24,
+  "durationSeconds": 129,
+  "costUsd": 3.82,
+  "costPerRun": {
+    "with": 0.19,
+    "without": 0.13
+  },
+  "skillFired": {
+    "runs": 12,
+    "of": 12
+  },
+  "cases": [
+    {
+      "name": "documented-reason",
+      "with": 1,
+      "without": 0
+    },
+    {
+      "name": "review-decision",
+      "with": 1,
+      "without": 0
+    },
+    {
+      "name": "stale-note",
+      "with": 1,
+      "without": 1
+    },
+    {
+      "name": "no-related-doc",
+      "with": 1,
+      "without": 1
+    }
+  ]
+}
