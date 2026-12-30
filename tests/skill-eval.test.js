@@ -31,6 +31,18 @@ test('every case row carries the recorded with and without scores', () => {
   }
 });
 
+// The replay draws what the with arm did with the note it found. A note rides to the answer
+// only where the skill alone passed; where the two arms tie, it is shown put aside.
+test('each row says what the with arm did with its note, and the scores agree', () => {
+  for (const c of data.cases) {
+    const tag = page.match(new RegExp(`<tr data-case="${c.name}"[^>]*>`))?.[0];
+    assert.ok(tag, `no row for ${c.name}`);
+    const note = tag.match(/data-note="([^"]*)"/)?.[1];
+    const allowed = c.with > c.without ? ['carried'] : c.with === c.without ? ['dropped', 'left'] : [];
+    assert.ok(allowed.includes(note), `${c.name}: data-note is ${note}, the scores allow ${allowed.join(' or ') || 'none'}`);
+  }
+});
+
 test('the summary cards show the recorded cost per run and how often the skill fired', () => {
   const { costPerRun, skillFired } = data;
   const shown = [

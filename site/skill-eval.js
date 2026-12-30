@@ -36,6 +36,7 @@ function readCases(table) {
       name: row.querySelector('.case-name').textContent,
       question: row.querySelector('.q').textContent,
       setup: row.querySelector('.setup').textContent,
+      note: row.dataset.note,
       with: { ...tally(withScore, runs), line: row.dataset.with },
       without: { ...tally(withoutScore, runs), line: row.dataset.without },
     };
@@ -82,6 +83,7 @@ function startReplay(panel, cases) {
       lanes[arm].querySelector('.verdict').textContent = `${result.passed} of ${result.runs} passed`;
       lanes[arm].querySelector('.lane-line').textContent = result.line;
     }
+    lanes.with.dataset.note = c.note || ''; // skill-eval.css draws the memo from this
     panel.classList.remove('run', 'done', 'still');
     if (!animate) {
       question.textContent = c.question;
