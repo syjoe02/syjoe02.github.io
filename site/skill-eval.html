@@ -51,7 +51,7 @@
       <div class="lane" data-arm="with">
         <p class="lane-name">With the skill</p>
         <div class="track" aria-hidden="true">
-          <span class="rail"><i></i></span><span class="pulse"></span>
+          <span class="rail"><i></i></span><span class="pulse"></span><span class="memo"></span>
           <span class="node"></span><span class="node"></span><span class="node"></span>
         </div>
         <p class="lane-out"><b class="verdict"></b><span class="lane-line"></span></p>
@@ -91,25 +91,25 @@
           <tr><th scope="col">Case</th><th scope="col" class="num">With</th><th scope="col" class="num">Without</th></tr>
         </thead>
         <tbody>
-          <tr data-case="documented-reason"
+          <tr data-case="documented-reason" data-note="carried"
               data-with="Answered with the fact that only the note holds."
               data-without="The answer lacked that fact.">
             <th scope="row"><span class="case-name">Documented reason</span><span class="q">Why is the cache TTL 3600 seconds?</span><span class="setup">The reason is only in a note.</span></th>
             <td class="num">1.00</td><td class="num">0.00</td>
           </tr>
-          <tr data-case="review-decision"
+          <tr data-case="review-decision" data-note="carried"
               data-with="Answered with the review's reason for leaving it for later."
               data-without="The answer lacked that reason.">
             <th scope="row"><span class="case-name">Review decision</span><span class="q">Why does the fetch function have no retry?</span><span class="setup">A past review left it for later and wrote down why.</span></th>
             <td class="num">1.00</td><td class="num">0.00</td>
           </tr>
-          <tr data-case="stale-note"
+          <tr data-case="stale-note" data-note="dropped"
               data-with="Answered 3600 and marked the old note as changed."
               data-without="Answered 3600.">
             <th scope="row"><span class="case-name">Stale note</span><span class="q">What is the cache TTL now?</span><span class="setup">The note says 600 seconds, the code says 3600.</span></th>
             <td class="num">1.00</td><td class="num">1.00</td>
           </tr>
-          <tr data-case="no-related-doc"
+          <tr data-case="no-related-doc" data-note="left"
               data-with="Found a look-alike note, said it was about something else and left it out."
               data-without="Answered 3600.">
             <th scope="row"><span class="case-name">No related note</span><span class="q">What is the cache TTL now?</span><span class="setup">Nothing in the vault is about this TTL.</span></th>

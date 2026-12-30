@@ -4,7 +4,9 @@
 .eval {
   --with: var(--accent);        /* marks of the arm that has the skill */
   --without: var(--text-muted); /* context grey for the baseline arm; both arms are also named in text */
+  --warn: #b87a00;              /* a note the with arm found and did not use */
 }
+@media (prefers-color-scheme: dark) { .eval { --warn: #f2b33d; } }
 
 /* This page has a Pause, so its background and title keep moving until it is pressed (WCAG 2.2.2) */
 .eval .aurora span:first-child { animation: drift-a 26s ease-in-out infinite alternate; }
@@ -95,6 +97,58 @@
 .replay.done .lane[data-tone="pass"] .node:last-child { background: var(--good); border-color: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
 .replay.done .lane[data-tone="fail"] .node:last-child { background: var(--bad); border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
 
+/* The memo is a note the with arm found in the vault. It rides over the pulse, which reaches the
+   steps at 20%, 60% and 100% of --run, and the lane's data-note says where it ends up. Each fate
+   gets one ring, on the step where it is decided. The animations hang on .run like the
+   transitions above, so taking the class away resets them. */
+.lane[data-arm="with"] { padding-top: 24px; } /* room for the memo above the track */
+.memo {
+  --dropped: translate(22px, 28px) rotate(40deg) scale(0.8); /* where a memo that was thrown off comes to rest */
+  --put-back: translateY(4px) scale(0.85);
+  position: absolute; z-index: 3; top: 50%; left: calc(100% / 6); width: 14px; height: 18px; margin: -30px 0 0 -7px; opacity: 0;
+  color: var(--lane); filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 60%, transparent));
+}
+.lane:is([data-note="dropped"], [data-note="left"]) .memo { color: var(--warn); }
+/* A sheet with a folded corner and two lines of writing. The fold is on the pseudo-element so it does not clip the glow. */
+.memo::before {
+  --ink: color-mix(in srgb, var(--surface-1) 85%, transparent);
+  content: ''; position: absolute; inset: 0; border-radius: 2px; clip-path: polygon(0 0, 62% 0, 100% 30%, 100% 100%, 0 100%);
+  background: linear-gradient(var(--ink), var(--ink)) 3px 8px / 8px 1.5px no-repeat, linear-gradient(var(--ink), var(--ink)) 3px 12px / 6px 1.5px no-repeat, currentColor;
+}
+.replay.run .lane[data-note="carried"] .memo { animation: memo-carried var(--run) linear forwards; }
+.replay.run .lane[data-note="dropped"] .memo { animation: memo-dropped var(--run) linear forwards; }
+.replay.run .lane[data-note="left"] .memo { animation: memo-left var(--run) linear forwards; }
+/* Carried: picked up at the vault and taken all the way to the answer */
+@keyframes memo-carried {
+  0%, 19% { left: calc(100% / 6); opacity: 0; transform: translateY(6px) scale(0.5); }
+  20% { left: calc(100% / 6); }
+  24% { opacity: 1; transform: none; }
+  100% { left: calc(100% * 5 / 6); opacity: 1; transform: none; }
+}
+/* Dropped: taken as far as the code, where it is thrown off */
+@keyframes memo-dropped {
+  0%, 19% { left: calc(100% / 6); opacity: 0; transform: translateY(6px) scale(0.5); }
+  20% { left: calc(100% / 6); }
+  24% { opacity: 1; transform: none; }
+  60% { left: 50%; opacity: 1; transform: none; animation-timing-function: ease-out; }
+  66% { transform: translate(4px, -8px) rotate(-14deg) scale(1); animation-timing-function: ease-in; }
+  86%, 100% { left: 50%; opacity: 0.7; transform: var(--dropped); }
+}
+/* Left: picked up, carried a step, and put back in the vault */
+@keyframes memo-left {
+  0%, 19% { left: calc(100% / 6); opacity: 0; transform: translateY(6px) scale(0.5); }
+  20% { left: calc(100% / 6); }
+  24% { opacity: 1; transform: none; }
+  30% { left: 25%; opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+  40% { left: calc(100% / 6); transform: none; }
+  52%, 100% { left: calc(100% / 6); opacity: 0.7; transform: var(--put-back); }
+}
+.node::after { content: ''; position: absolute; inset: -2px; border: 2px solid var(--ring, var(--warn)); border-radius: 50%; opacity: 0; }
+.replay.run .lane[data-note="dropped"] .node:nth-last-child(2)::after { animation: ring 0.7s ease-out calc(var(--run) * 0.6); }
+.replay.run .lane[data-note="left"] .node:nth-last-child(3)::after { animation: ring 0.7s ease-out calc(var(--run) * 0.4); }
+.replay.done .lane[data-note="carried"] .node:last-child::after { --ring: var(--good); animation: ring 0.8s ease-out; }
+@keyframes ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(3); } }
+
 .lane-out { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-height: 3.1em; margin: 6px 0 0; font-size: 0.875rem; color: var(--text-secondary); opacity: 0; transform: translateY(6px); }
 .replay.done .lane-out { opacity: 1; transform: none; transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
 .verdict { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); white-space: nowrap; }
@@ -104,6 +158,12 @@
 .dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
 .dots i.on { background: var(--good); box-shadow: none; }
 .replay.still * { transition: none !important; }
+/* The still state draws where the memo ended up as plain styles: style.css turns every
+   animation off under reduced motion, so the last keyframe cannot be relied on there. */
+.replay.still .memo, .replay.still .node::after { animation: none !important; }
+.replay.still .lane[data-note="carried"] .memo { left: calc(100% * 5 / 6); opacity: 1; }
+.replay.still .lane[data-note="dropped"] .memo { left: 50%; opacity: 0.7; transform: var(--dropped); }
+.replay.still .lane[data-note="left"] .memo { opacity: 0.7; transform: var(--put-back); }
 
 /* Text cards */
 .eval .tiles { margin-top: 28px; }
@@ -129,6 +189,9 @@
 @media (max-width: 760px) {
   .facts { grid-template-columns: 1fr; }
   .lane { grid-template-columns: 1fr; row-gap: 6px; }
+  /* The memo rides above the track, under the lane's name */
+  .lane[data-arm="with"] { padding-top: 14px; }
+  .lane[data-arm="with"] .track { margin-top: 18px; }
   .stages { margin-left: 0; }
   .lane-out { grid-column: 1; min-height: 4.4em; }
   .replay-q { min-height: 2.7em; }
